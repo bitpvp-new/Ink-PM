@@ -1,0 +1,29 @@
+{
+    "name": "bitpvp/ink-pocketmine",
+    "description": "PMMP Implementation of Ink.",
+    "type": "project",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "bitpvp\\inkpm\\": "src/bitpvp/inkpm"
+        }
+    },
+    "minimum-stability": "dev",
+    "require": {
+        "ink-php/connector": "dev-stable",
+        "ext-blake3": "1.*",
+        "pocketmine/errorhandler": "dev-master as 0.7.1",
+        "ext-pmmpthread": "*",
+        "sof3/await-generator": "^3.6"
+    },
+    "require-dev": {
+        "axolotl-pm/pocketmine-mp": "5.51.2"
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/ink-db/Ink-PHP"
+        }
+    ],
+    "prefer-stable": true
+}
