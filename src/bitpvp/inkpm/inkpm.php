@@ -6,27 +6,7 @@ namespace bitpvp\inkpm;
 
 use pocketmine\plugin\PluginBase;
 
-/**
- * Static factory for creating {@see InkDataConnector} instances.
- *
- * ### Quick start
- *
- * ```php
- * use bitpvp\inkpm\inkpm;
- *
- * // onEnable()
- * $ink = inkpm::create($this, $this->getDataFolder() . 'queries.iql');
- *
- * $ink->executeSelect('players.byName', ['name' => $playerName],
- *     onSuccess: function(array $rows): void { ... },
- *     onFailure: function(string $error): void { ... },
- * );
- *
- * // onDisable()
- * inkpm::close($this);
- * ```
- *
- */
+
 final class inkpm {
 
     /** @var array<string, InkDataConnector> */

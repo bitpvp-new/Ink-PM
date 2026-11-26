@@ -21,7 +21,7 @@ use SOFe\AwaitGenerator\Await;
 
 final class InkDataConnector {
 
-    /** @var array<int, InkPendingQuery> In-flight queries keyed by query ID. */
+    /** @var array<int, InkPendingQuery>  */
     private array $pending = [];
 
     /** Auto-incrementing query ID counter. */
@@ -32,8 +32,8 @@ final class InkDataConnector {
     private NativeInkThread $thread;
 
     /**
-     * @param PluginBase $plugin   The PocketMine plugin that owns this connector.
-     * @param string[]   $iqlFiles Paths to .iql files to load on the worker thread.
+     * @param PluginBase $plugin
+     * @param array $iqlFiles
      */
     public function __construct(
         private readonly PluginBase $plugin,
@@ -167,23 +167,17 @@ final class InkDataConnector {
         return yield from Await::ONCE;
     }
 
-    /**
-     * Gracefully shut down the worker thread.
-     *
-     * Should be called in the plugin's `onDisable()`.
-     */
     public function close(): void {
         $this->thread->quit();
     }
 
     /**
-     * Dispatch a query request to the worker thread and register the pending callables.
-     *
-     * @param string       $name      Registered IQL query name.
-     * @param string       $mode      Execution mode.
-     * @param array<string, mixed> $arguments Named arguments.
-     * @param Closure|null $onSuccess Success callable.
-     * @param Closure|null $onFailure Failure callable.
+     * @param string $name
+     * @param string $mode
+     * @param array $arguments
+     * @param \Closure|null $onSuccess
+     * @param \Closure|null $onFailure
+     * @return void
      */
     private function dispatch(string $name, string $mode, array $arguments, ?Closure $onSuccess, ?Closure $onFailure): void {
         $queryId = $this->nextQueryId++;
