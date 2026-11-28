@@ -79,7 +79,7 @@ final class InkDataConnector {
      * @param array $arguments
      * @return \Generator
      */
-    public function asyncGeneric(string $name, array $arguments): Generator {
+    public function asyncGeneric(string $name, array $arguments = []): Generator {
         $success = yield Await::RESOLVE;
         $reject = yield Await::REJECT;
         $this->dispatch($name, ExecuteModes::GENERIC, $arguments, $success, $reject);
@@ -106,7 +106,7 @@ final class InkDataConnector {
      * @param array $arguments
      * @return \Generator
      */
-    public function asyncSelect(string $name, array $arguments): Generator {
+    public function asyncSelect(string $name, array $arguments = []): Generator {
         $success = yield Await::RESOLVE;
         $reject = yield Await::REJECT;
         $this->dispatch($name, ExecuteModes::SELECT, $arguments, $success, $reject);

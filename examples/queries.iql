@@ -1,0 +1,11 @@
+-- #{ players
+-- #    { append
+APPEND TO "players" {"player": :player, "joined_at": :joined_at}
+-- #    }
+-- #    { by_name
+READ FROM "players" WHERE player = :player
+-- #    }
+-- #}
+-- #{ maintenance.tables
+TABLES
+-- #}
