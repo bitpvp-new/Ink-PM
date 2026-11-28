@@ -19,9 +19,12 @@ namespace bitpvp\inkpm\examples;
 
 use bitpvp\inkpm\InkDataConnector;
 use bitpvp\inkpm\inkpm;
+use Generator;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\plugin\PluginBase;
+use SOFe\AwaitGenerator\Await;
+use Throwable;
 use function count;
 use function time;
 
@@ -72,6 +75,25 @@ final class InkTestPlugin extends PluginBase implements Listener
 				$this->getLogger()->warning("Failed to load records for $name: $error");
 			},
 		);
+
+        // Using await-generator
+        Await::f2c(function () use ($name) : Generator {
+            try {
+                $recordId = yield from $this->database->asyncInsert('players.append', [
+                    'player' => $name,
+                    'joined_at' => time(),
+                ]);
+                $this->getLogger()->info("Recorded join for $name as record id #$recordId");
+
+                $rows = yield from $this->database->asyncSelect('players.by_name', [
+                    'player' => $name,
+                ]);
+                $this->getLogger()->info("Loaded " . count($rows) . " record(s) for $name");
+                // code
+            } catch (Throwable $e) {
+                $this->getLogger()->warning("Ink query failed for $name: {$e->getMessage()}");
+            }
+        });
 	}
 
 	protected function onDisable() : void
