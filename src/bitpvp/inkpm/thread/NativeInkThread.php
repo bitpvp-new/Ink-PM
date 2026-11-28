@@ -28,7 +28,7 @@ final class NativeInkThread extends Thread {
     /** @var ThreadSafeArray<int, string> . */
     private ThreadSafeArray $iqlFiles;
 
-    private bool $disconnected;
+    private bool $disconnected = false;
 
     /**
      * @param ThreadSafeLogger    $logger
