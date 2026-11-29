@@ -156,5 +156,6 @@ final class NativeInkThread extends Thread {
                     $logger->error("Could not connect to Ink={$this->config->host}:{$this->config->port}: {$error->getMessage()}");
                 },
             );
+        $connector->getLoop()->run();
     }
 }
