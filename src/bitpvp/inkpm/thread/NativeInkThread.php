@@ -18,7 +18,11 @@ use pmmp\thread\ThreadSafeArray;
 use pocketmine\snooze\SleeperHandlerEntry;
 use pocketmine\thread\log\ThreadSafeLogger;
 use pocketmine\thread\Thread;
+use React\Promise\Promise;
+use ReflectionClass;
 use Throwable;
+use function dirname;
+use function is_file;
 
 /**
  * Dedicated worker thread that owns the TCP connection to the Ink database.
@@ -50,6 +54,16 @@ final class NativeInkThread extends Thread {
     }
 
     protected function onRun(): void {
+        // pmmpthread does not automatically execute Composer's autoload_files in worker threads.
+        // Load React\Promise functions (resolve, reject, etc.) from the same path as Promise.
+        $promiseFile = (new ReflectionClass(Promise::class))->getFileName();
+        if ($promiseFile !== false) {
+            $functionsInclude = dirname($promiseFile) . '/functions_include.php';
+            if (is_file($functionsInclude)) {
+                require_once $functionsInclude;
+            }
+        }
+
         $notifier = $this->entry->createNotifier();
         \GlobalLogger::set($this->logger);
         $logger = new LoggerConnector($this->logger);
@@ -62,6 +76,9 @@ final class NativeInkThread extends Thread {
             $connector->loadQueries($iqlFile);
         }
 
+        $connected = false;
+        $connectError = null;
+
         $connector->getLoop()->addPeriodicTimer(0.1, function () use ($connector): void {
             if($this->isKilled && !$this->disconnected) {
                 $connector->close();
@@ -70,8 +87,18 @@ final class NativeInkThread extends Thread {
                 });
             }
         });
-        $connector->getLoop()->addPeriodicTimer(0.1, function () use ($connector, $notifier, $logger): void {
+        $connector->getLoop()->addPeriodicTimer(0.1, function () use ($connector, $notifier, $logger, &$connected, &$connectError): void {
+            if (!$connected && $connectError === null) {
+                return;
+            }
             while (($request = $this->mainToThread->read()) !== null) {
+                if ($connectError !== null) {
+                    $this->threadToMain->write(
+                        InkQueryResponse::fromError($request->queryId, $request->mode, $connectError),
+                    );
+                    $notifier->wakeupSleeper();
+                    continue;
+                }
                 $queryId   = $request->queryId;
                 $queryName = $request->queryName;
                 $mode      = $request->mode;
@@ -119,10 +146,12 @@ final class NativeInkThread extends Thread {
 
         $connector->connect($this->config->host, $this->config->port, $this->config->privateKeyPath, 15)
             ->then(
-                function () use ($logger): void {
+                function () use ($logger, &$connected): void {
+                    $connected = true;
                     $logger->debug("Connected via TCP to Ink={$this->config->host}:{$this->config->port}");
                 },
-                function (Throwable $error) use ($logger): void {
+                function (Throwable $error) use ($logger, &$connectError): void {
+                    $connectError = $error->getMessage();
                     $logger->error("Could not connect to Ink={$this->config->host}:{$this->config->port}: {$error->getMessage()}");
                 },
             );
