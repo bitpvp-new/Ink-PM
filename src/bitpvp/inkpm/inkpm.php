@@ -20,7 +20,7 @@ final class inkpm {
      * @return InkDataConnector
      */
     public static function create(PluginBase $plugin, string ...$iqlFiles): InkDataConnector {
-        return self::$instances[$plugin->getName()] ??= new InkDataConnector($plugin, ...$iqlFiles); // PHP 8.2 support ...
+        return self::$instances[$plugin->getName()] ??= new InkDataConnector($plugin, $iqlFiles);
     }
 
     /**
