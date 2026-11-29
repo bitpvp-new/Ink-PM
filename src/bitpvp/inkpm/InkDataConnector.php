@@ -27,6 +27,8 @@ final class InkDataConnector {
     /** Auto-incrementing query ID counter. */
     private int $nextQueryId = 1;
 
+    private readonly int $notifierId;
+
     private IpcRequestDriver $mainToThread;
     private IpcResponseDriver  $threadToMain;
     private NativeInkThread $thread;
@@ -46,6 +48,8 @@ final class InkDataConnector {
 
         $sleeperEntry = $plugin->getServer()->getTickSleeper()->addNotifier($this->handleResponses(...));
 
+        $this->notifierId = $sleeperEntry->getNotifierId();
+
         $logger = $plugin->getServer()->getLogger();
 
         $this->thread = new NativeInkThread(
@@ -56,6 +60,7 @@ final class InkDataConnector {
             config: $config,
             iqlFiles: $iqlFiles,
         );
+
         $this->thread->start();
     }
 
@@ -169,14 +174,15 @@ final class InkDataConnector {
 
     public function close(): void {
         $this->thread->quit();
+        $this->plugin->getServer()->getTickSleeper()->removeNotifier($this->notifierId);
     }
 
     /**
      * @param string $name
      * @param string $mode
      * @param array $arguments
-     * @param \Closure|null $onSuccess
-     * @param \Closure|null $onFailure
+     * @param Closure|null $onSuccess
+     * @param Closure|null $onFailure
      * @return void
      */
     private function dispatch(string $name, string $mode, array $arguments, ?Closure $onSuccess, ?Closure $onFailure): void {
