@@ -82,6 +82,7 @@ final class NativeInkThread extends Thread {
         $connector->getLoop()->addPeriodicTimer(0.1, function () use ($connector): void {
             if($this->isKilled && !$this->disconnected) {
                 $connector->close();
+                $connector->getLoop()->stop();
                 $this->synchronized(function (): void {
                     $this->disconnected = true;
                 });
@@ -155,7 +156,5 @@ final class NativeInkThread extends Thread {
                     $logger->error("Could not connect to Ink={$this->config->host}:{$this->config->port}: {$error->getMessage()}");
                 },
             );
-
-        $connector->getLoop()->run();
     }
 }
