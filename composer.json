@@ -11,7 +11,7 @@
     "minimum-stability": "dev",
     "require": {
         "ink-php/connector": "dev-stable",
-        "ext-blake3": "1.*",
+        "ext-blake3": "0.1.0",
         "pocketmine/errorhandler": "dev-master as 0.7.1",
         "ext-pmmpthread": "*",
         "sof3/await-generator": "^3.6"
