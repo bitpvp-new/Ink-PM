@@ -26,6 +26,7 @@ use pocketmine\plugin\PluginBase;
 use SOFe\AwaitGenerator\Await;
 use Throwable;
 use function count;
+use function iterator_to_array;
 use function time;
 
 final class InkTestPlugin extends PluginBase implements Listener
@@ -68,8 +69,8 @@ final class InkTestPlugin extends PluginBase implements Listener
 		$this->database->executeSelect(
 			'players.by_name',
 			['player' => $name],
-			function (array $rows) use ($name) : void {
-				$this->getLogger()->info("Loaded " . count($rows) . " Ink record(s) for $name");
+			function (Generator $rows) use ($name) : void {
+				$this->getLogger()->info("Loaded " . count(iterator_to_array($rows)) . " Ink record(s) for $name");
 			},
 			function (string $error) use ($name) : void {
 				$this->getLogger()->warning("Failed to load records for $name: $error");
@@ -88,7 +89,7 @@ final class InkTestPlugin extends PluginBase implements Listener
                 $rows = yield from $this->database->asyncSelect('players.by_name', [
                     'player' => $name,
                 ]);
-                $this->getLogger()->info("Loaded " . count($rows) . " record(s) for $name");
+                $this->getLogger()->info("Loaded " . count(iterator_to_array($rows)) . " record(s) for $name");
                 // code
             } catch (Throwable $e) {
                 $this->getLogger()->warning("Ink query failed for $name: {$e->getMessage()}");

@@ -94,12 +94,12 @@ final class InkDataConnector {
     /**
      * Execute a named READ query.
      *
-     * The **onSuccess** callable receives `(list<array<string, mixed>> $rows)`.
+     * The **onSuccess** callable receives `(Generator<int, array<string, mixed>> $rows)`.
      * The **onFailure** callable receives `(string $errorMessage)`.
      *
      * @param string       $name      Registered IQL query name.
      * @param array<string, mixed> $arguments Named arguments to bind.
-     * @param Closure|null $onSuccess Called on success: `function(array $rows): void`.
+     * @param Closure|null $onSuccess Called on success: `function(Generator $rows): void`.
      * @param Closure|null $onFailure Called on failure: `function(string $error): void`.
      */
     public function executeSelect(string $name, array $arguments = [], ?Closure $onSuccess = null, ?Closure $onFailure = null): void {
@@ -148,12 +148,12 @@ final class InkDataConnector {
     /**
      * Execute a named CORRECT query.
      *
-     * The **onSuccess** callable receives `(list<array<string, mixed>> $rows)`.
+     * The **onSuccess** callable receives `(Generator<int, array<string, mixed>> $rows)`.
      * The **onFailure** callable receives `(string $errorMessage)`.
      *
      * @param string       $name      Registered IQL query name.
      * @param array<string, mixed> $arguments Named arguments to bind.
-     * @param Closure|null $onSuccess Called on success: `function(array $rows): void`.
+     * @param Closure|null $onSuccess Called on success: `function(Generator $rows): void`.
      * @param Closure|null $onFailure Called on failure: `function(string $error): void`.
      */
     public function executeCorrect(string $name, array $arguments = [], ?Closure $onSuccess = null, ?Closure $onFailure = null): void {

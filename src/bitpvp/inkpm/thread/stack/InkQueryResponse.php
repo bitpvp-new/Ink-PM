@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace bitpvp\inkpm\thread\stack;
 
+use AssertionError;
 use bitpvp\inkpm\utils\ExecuteModes;
+use Generator;
 use pmmp\thread\ThreadSafe;
 use pmmp\thread\ThreadSafeArray;
 
@@ -100,24 +102,18 @@ final class InkQueryResponse extends ThreadSafe {
     }
 
     /**
-     * Convert the thread-safe rows back to a plain PHP array.
+     * Convert the thread-safe rows back to Generator of rows
      *
-     * @return list<array<string, mixed>>
+     * @return Generator<int, array<string, mixed>>
      */
-    public function getRows(): array {
+    public function getRows(): Generator  {
         if ($this->rows === null) {
             return [];
         }
-        $result = [];
-        foreach ($this->rows as $threadSafeRow) {
-            $row = [];
-            if ($threadSafeRow instanceof ThreadSafeArray) {
-                foreach ($threadSafeRow as $key => $value) {
-                    $row[$key] = $value;
-                }
-            }
-            $result[] = $row;
+
+        foreach($this->rows as $childRow){
+            $childRow instanceof ThreadSafeArray || throw new AssertionError();
+            yield (array) $childRow;
         }
-        return $result;
     }
 }
